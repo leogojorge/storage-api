@@ -54,6 +54,13 @@ public class Program
                 .AddAspNetCoreInstrumentation() //metricas http
                 .AddRuntimeInstrumentation()//gc, mem, thread pool
                 .AddPrometheusExporter();
+            })
+            .WithTracing(tracing =>
+            {
+                tracing.AddAspNetCoreInstrumentation()
+                .AddHttpClientInstrumentation()
+                .AddOtlpExporter()
+                .AddSource(MongoTelemetry.ActivitySourceName);
             });
 
         builder.ConfigureMongo();
