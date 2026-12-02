@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using MongoDB.Driver;
 using OpenTelemetry.Metrics;
+using OpenTelemetry.Trace;
 using Serilog;
+using Serilog.Enrichers.Span;
 using Serilog.Formatting.Json;
 using StorageApi.Filters;
 using StorageApi.Infrastructure.Configuration;
@@ -58,7 +60,9 @@ public class Program
 
         builder.Host.UseSerilog((context, configuration) =>
             configuration.ReadFrom.Configuration(context.Configuration)
-            .WriteTo.Console(new JsonFormatter()));
+            .WriteTo.Console(new JsonFormatter())
+            .Enrich.WithSpan());
+
         var app = builder.Build();
 
         app.UseSerilogRequestLogging();
