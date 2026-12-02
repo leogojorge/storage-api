@@ -24,6 +24,9 @@ public class ItemController : ControllerBase
     [HttpGet("{id}")]
     public async Task<IActionResult> Get([FromRoute] string id)
     {
+        if (string.IsNullOrWhiteSpace(id))
+            return BadRequest("Id is missing.");
+
         var item = await this.ItemRepository.GetById(id, this.CurrentUserId);
 
         if (item == null)
@@ -52,7 +55,10 @@ public class ItemController : ControllerBase
         if (validationErros.Count > 0)
             return BadRequest(validationErros);
 
-        var pictureContent = await GetPictureAsByteArray(request.Picture);
+        byte[] pictureContent = null!;
+
+        if (request.Picture?.Length > 0)
+            pictureContent = await GetPictureAsByteArray(request.Picture);
 
         var item = new Item(request.Name, this.CurrentUserId, pictureContent, request.PartNumber, request.Category, request.Place, request.Description, request.Supplier, request.Quantity);
 
@@ -83,7 +89,10 @@ public class ItemController : ControllerBase
         if (item is null)
             return NotFound();
 
-        var pictureContent = await GetPictureAsByteArray(request.Picture);
+        byte[] pictureContent = null!;
+
+        if (request.Picture?.Length > 0)
+            pictureContent = await GetPictureAsByteArray(request.Picture);
 
         item.Update(request.Name, pictureContent, request.PartNumber, request.Category, request.Place, request.Description, request.Supplier, request.Quantity);
 

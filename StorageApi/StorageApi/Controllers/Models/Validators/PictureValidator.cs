@@ -12,7 +12,6 @@
 
             if (picture == null || picture.Length == 0)
             {
-                erros.Add("Foto é obrigatória.");
                 return erros;
             }
 
